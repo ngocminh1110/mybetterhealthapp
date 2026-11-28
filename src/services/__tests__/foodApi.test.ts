@@ -137,6 +137,16 @@ describe('getProductByCode', () => {
         expect(await getProductByCode('0000000000000')).toBeNull();
     });
 
+    it('returns null when the server answers 404 (barcode not in the database)', async () => {
+        fetchMock.mockReturnValueOnce(jsonResponse({ status: 0, status_verbose: 'product not found' }, 404));
+        expect(await getProductByCode('0000000000017')).toBeNull();
+    });
+
+    it('still shows a server error for other problems (e.g. 500)', async () => {
+        fetchMock.mockReturnValueOnce(jsonResponse({}, 500));
+        await expect(getProductByCode('6408430000012')).rejects.toThrow('Food server error (500)');
+    });
+
     it('returns null for an invalid barcode without calling the API', async () => {
         expect(await getProductByCode('abc')).toBeNull();
         expect(fetchMock).not.toHaveBeenCalled();

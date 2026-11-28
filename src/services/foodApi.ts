@@ -9,11 +9,14 @@ import {
 } from '@/constants/api';
 import type { FoodProduct, Nutrients } from '@/types/models';
 
-/** Error with a message that is safe to show to the user. */
 export class FoodApiError extends Error {
-    constructor(message: string) {
+    /** HTTP status code from the server (e.g. 404), when there is one. */
+    status?: number;
+
+    constructor(message: string, status?: number) {
         super(message);
         this.name = 'FoodApiError';
+        this.status = status;
     }
 }
 
@@ -137,7 +140,7 @@ async function getJson(url: string, signal?: AbortSignal): Promise<RawObject> {
             throw new FoodApiError('Too many searches right now. Please wait a minute and try again.');
         }
         if (!response.ok) {
-            throw new FoodApiError(`Food server error (${response.status}). Please try again.`);
+            throw new FoodApiError(`Food server error (${response.status}). Please try again.`, response.status);
         }
         return (await response.json()) as RawObject;
     } catch (error) {
@@ -201,7 +204,15 @@ export async function getProductByCode(
     const clean = code.trim();
     if (!/^\d{4,14}$/.test(clean)) return null; // a barcode has only digits
 
-    const data = await getJson(`${OFF_PRODUCT_URL}/${clean}?fields=${OFF_FIELDS}`, signal);
+    let data: RawObject;
+    try {
+        data = await getJson(`${OFF_PRODUCT_URL}/${clean}?fields=${OFF_FIELDS}`, signal);
+    } catch (error) {
+        // Open Food Facts answers HTTP 404 when the barcode is not in the database.
+        // That is not a server error: it only means "product not found".
+        if (error instanceof FoodApiError && error.status === 404) return null;
+        throw error;
+    }
 
     // The API answers status 1 = found, status 0 = not found
     if (toNumber(data.status) !== 1) return null;

@@ -3,7 +3,8 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Card, ErrorView, LoadingView, ProgressBar, Screen } from '@/components/ui';
-import { DEFAULT_GOALS, MEAL_LABELS } from '@/constants/defaults';
+import { MEAL_LABELS } from '@/constants/defaults';
+import { useGoals } from '@/hooks/useGoals';
 import { useMeals } from '@/hooks/useMeals';
 import { useAuth } from '@/providers/AuthProvider';
 import { colors, spacing } from '@/theme';
@@ -16,13 +17,13 @@ export default function DashboardScreen() {
   const { user } = useAuth();
   const today = todayKey();
   const { status, meals, error } = useMeals(today, today);
+  const { goals } = useGoals(); // the user's own goals from Settings (or the defaults)
 
   if (status === 'loading') return <LoadingView message="Loading today..." />;
   if (status === 'error') return <ErrorView message={error ?? 'Something went wrong.'} />;
 
   // Totals for today
   const totals = sumNutrients(meals.map((m) => m.nutrients));
-  const goals = DEFAULT_GOALS;
   const remaining = goals.calories - totals.calories;
   const isOverGoal = remaining < 0;
 

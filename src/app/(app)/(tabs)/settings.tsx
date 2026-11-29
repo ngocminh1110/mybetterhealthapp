@@ -1,32 +1,32 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-import { AppText, Button, Card, Screen } from '@/components/ui';
-import { DEFAULT_GOALS } from '@/constants/defaults';
+import { GoalsEditor } from '@/components/GoalsEditor';
+import { AppText, Button, Card, ErrorView, LoadingView, Screen } from '@/components/ui';
+import { useGoals } from '@/hooks/useGoals';
 import { useAuth } from '@/providers/AuthProvider';
+import { saveGoals } from '@/services/userService';
 import { spacing } from '@/theme';
 
+/** Settings: account info, daily nutrition goals (saved in Firestore) and log out. */
 export default function SettingsScreen() {
   const { user, signOut } = useAuth();
-  const goals = DEFAULT_GOALS;
+  const { status, goals, error } = useGoals();
+
+  if (status === 'loading') return <LoadingView message="Loading settings..." />;
+  if (status === 'error') return <ErrorView message={error ?? 'Something went wrong.'} />;
 
   return (
     <Screen scroll edges={[]}>
       <Card>
         <AppText variant="subtitle">Account</AppText>
+        {user?.displayName ? <AppText style={styles.line}>{user.displayName}</AppText> : null}
         <AppText muted style={styles.line}>
           {user?.email}
         </AppText>
       </Card>
 
-      <Card style={styles.card}>
-        <AppText variant="subtitle">Daily goals</AppText>
-        <View style={styles.line}>
-          <AppText>Calories: {goals.calories} kcal</AppText>
-          <AppText>Protein: {goals.protein} g</AppText>
-          <AppText>Carbs: {goals.carbs} g</AppText>
-          <AppText>Fat: {goals.fat} g</AppText>
-        </View>
-      </Card>
+      {/* The form is shown only after the goals are loaded, so it starts with the right values */}
+      {user ? <GoalsEditor goals={goals} onSave={(newGoals) => saveGoals(user.uid, newGoals)} /> : null}
 
       <Button title="Log out" variant="danger" onPress={signOut} style={styles.card} />
     </Screen>

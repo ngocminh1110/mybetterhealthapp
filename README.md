@@ -8,15 +8,14 @@ and see their progress and history.
 > Haaga-Helia University of Applied Sciences. Author: **Minh Doan**
 
 ## Screenshots
-## Screenshots
 
 | Sign in | Today | Food details |
 | --- | --- | --- |
 | ![Sign in](docs/screenshots/01-sign-in.jpg) | ![Today](docs/screenshots/02-today.png) | ![Food details](docs/screenshots/03-food-details.jpg) |
 
-| Diary (today) | Diary (yesterday) | History |
+| Diary (today) | Diary (earlier day) | History |
 | --- | --- | --- |
-| ![Diary today](docs/screenshots/04-diary-today.jpg) | ![Diary yesterday](docs/screenshots/04-diary-yesterday.jpg) | ![History](docs/screenshots/05-history.jpg) |
+| ![Diary today](docs/screenshots/04-diary-today.jpg) | ![Diary earlier day](docs/screenshots/04-diary-yesterday.jpg) | ![History](docs/screenshots/05-history.jpg) |
 
 ## Features
 

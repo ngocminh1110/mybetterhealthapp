@@ -31,17 +31,3 @@ export interface MealEntry {
   nutrients: Nutrients;
   createdAt: number;
 }
-
-export interface ReminderSettings {
-  enabled: boolean;
-  times: { hour: number; minute: number }[];
-}
-
-export interface UserProfile {
-  uid: string;
-  email: string;
-  displayName?: string;
-  goals: NutritionGoals;
-  reminders: ReminderSettings;
-  createdAt: number;
-}

@@ -1,0 +1,16 @@
+rules_version = '2';
+
+// Cloud Firestore security rules for My Better Health.
+// The same rules are published in Firebase Console -> Firestore Database -> Rules.
+//
+// Data structure:
+//   users/{userId}                 -> the user's daily goals
+//   users/{userId}/meals/{mealId}  -> the user's meal entries
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each user can only read and write their own data.
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
